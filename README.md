@@ -1,4 +1,4 @@
-# Pooja Tumma — Product Portfolio
+# Pooja Tumma - Product Portfolio
 
 A premium, editorial product-management portfolio built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, and Framer Motion. Positioned around one narrative: product engineer moving into product management, with technical depth as the differentiator.
 
