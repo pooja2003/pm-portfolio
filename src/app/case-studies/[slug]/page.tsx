@@ -78,7 +78,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       body: (
         <MetricRow
           items={c.metrics}
-          note="Figures come from the study's research and assumptions. Anything marked target is a proposal, not a measured result."
+          note="Anything marked target is a proposal, not a measured result. See where the numbers come from at the top of this page."
         />
       ),
     });
@@ -89,20 +89,34 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
     <article>
       <header className="border-b border-rule pb-12 pt-28 sm:pb-16 sm:pt-36">
         <Container>
-          <Link href="/#practice" className="link-ink text-[0.88rem] text-muted">
+          <Link href="/practice" className="link-ink text-[0.88rem] text-muted">
             ← All practice studies
           </Link>
           <p className="label mt-10 text-muted">
-            ○ Practice study <span className="text-rule-strong">·</span> {group?.skill ?? c.skillTag}
+            ○ {c.kind === "group" ? "Group practice study" : "Practice study"} <span className="text-rule-strong">·</span> {group?.skill ?? c.skillTag}
           </p>
           <h1 className="display mt-5 max-w-[16ch] text-balance text-[clamp(2.6rem,6.4vw,5.6rem)]">
             {c.name}
           </h1>
           <p className="mt-6 max-w-[48ch] text-pretty text-[1.2rem] leading-[1.45] text-ink-soft sm:text-[1.35rem]">{c.oneLiner}</p>
-          <p className="mt-8 max-w-[70ch] border-l-2 border-rule-strong pl-4 text-[0.86rem] leading-relaxed text-muted">
-            {c.program}. Written as practice on a real product I don&apos;t work on, not as shipped work. Numbers here are public estimates or assumptions made for the exercise, not company data.
-            {c.credit ? ` ${c.credit}` : ""}
-          </p>
+          <dl className="mt-10 grid max-w-4xl grid-cols-1 gap-6 border-t border-ink pt-5 text-[0.95rem] leading-relaxed md:grid-cols-3">
+            <div>
+              <dt className="label text-muted">What this is</dt>
+              <dd className="mt-1.5 text-ink-soft">{c.program}. Practice on a product I don&apos;t work on, not shipped work.</dd>
+            </div>
+            {c.numbers ? (
+              <div className={c.credit ? "" : "md:col-span-2"}>
+                <dt className="label text-muted">Where the numbers come from</dt>
+                <dd className="mt-1.5 text-ink-soft">{c.numbers}</dd>
+              </div>
+            ) : null}
+            {c.credit ? (
+              <div>
+                <dt className="label text-muted">Who did what</dt>
+                <dd className="mt-1.5 text-ink-soft">{c.credit}</dd>
+              </div>
+            ) : null}
+          </dl>
         </Container>
       </header>
 

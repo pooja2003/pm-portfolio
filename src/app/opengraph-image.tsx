@@ -31,7 +31,7 @@ export default async function Image() {
           {[
             ["10", "clients live"],
             ["4", "person team"],
-            ["58%", "faster, benchmarked"],
+            ["1,000+", "documents a month"],
           ].map(([v, l]) => (
             <div key={l} style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ display: "flex", fontSize: 48 }}>{v}</div>

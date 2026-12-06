@@ -7,6 +7,7 @@ const BASE = "https://pooja-tumma.vercel.app";
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes: MetadataRoute.Sitemap = [
     { url: BASE, lastModified: new Date(), changeFrequency: "monthly", priority: 1 },
+    { url: `${BASE}/practice`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
   ];
   productWork.forEach((p) =>
     routes.push({

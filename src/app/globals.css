@@ -110,37 +110,6 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* The loader is server-rendered so it covers the first paint; a returning visitor never sees it. */
-html[data-seen] [data-loader],
-html[data-reduced] [data-loader] {
-  display: none;
-}
-
-/* Hero entrance: hidden only when the intro is going to play, with a CSS fallback if scripts never run. */
-html:not([data-seen]):not([data-reduced]) .hero-rise {
-  transform: translateY(105%);
-  animation: hero-fallback 0.01s 4s forwards;
-}
-html:not([data-seen]):not([data-reduced]) .hero-fade {
-  opacity: 0;
-  animation: hero-fallback 0.01s 4s forwards;
-}
-[data-loader] {
-  animation: loader-fallback 0.3s 4.5s forwards;
-}
-@keyframes hero-fallback {
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-@keyframes loader-fallback {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
 .grain::after {
   content: "";
   position: absolute;

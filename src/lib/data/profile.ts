@@ -18,7 +18,7 @@ export const profile = {
 export const ledger = [
   { value: "10", label: "clients live on QuillStudio" },
   { value: "4", label: "people on the team I lead" },
-  { value: "58%", label: "faster StratumAI answers, measured before launch" },
+  { value: "1,000+", label: "documents a month on QuillStudio" },
   { value: "2", label: "Salesforce certifications, Agentforce and Data Cloud" },
 ];
 
@@ -80,7 +80,7 @@ export const toolkit = [
   },
   {
     category: "AI",
-    items: ["LLMs", "RAG", "Multi-agent systems (LangGraph)", "Agentforce", "Prompt engineering", "Evaluation and benchmarking"],
+    items: ["LLMs", "RAG", "Multi-agent systems (LangGraph)", "Agentforce", "Prompt engineering", "Evaluation"],
   },
   {
     category: "Engineering",

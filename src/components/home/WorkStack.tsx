@@ -63,7 +63,7 @@ export default function WorkStack() {
             <span className="accent text-[1.04em] font-normal">all</span> in real use.
           </h2>
           <p className="max-w-[24rem] text-[1.05rem] leading-[1.5] text-ink-soft md:col-span-4 md:justify-self-end">
-            One product I run as PM, one AI system I built and benchmarked, and one tool a local business runs on every day.
+            One product I run as PM, one AI system I built and launched, and one tool a local business runs on every day.
           </p>
         </div>
 

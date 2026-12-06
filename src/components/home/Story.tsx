@@ -5,7 +5,7 @@ import { chapters } from "@/lib/data/home";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
 
 /**
- * Two promotions in two years, shown as one timeline so the progression reads at a glance.
+ * Three roles in two years, shown as one timeline so the progression reads at a glance.
  * No pinning: the section scrolls like the rest of the page.
  */
 export default function Story() {
@@ -34,12 +34,12 @@ export default function Story() {
       <div className="mx-auto max-w-[1440px]">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
           <h2 id="story-title" className="display text-[clamp(2.6rem,6vw,6rem)] md:col-span-8">
-            Two promotions
+            Three roles
             <br />
             in <span className="accent text-[1.04em] font-normal">two</span> years.
           </h2>
           <p className="max-w-[24rem] text-[1.05rem] leading-[1.5] text-ink-soft md:col-span-4 md:justify-self-end">
-            Same company, same product, three different jobs. Each one changed what I was responsible for.
+            Same company. Each move changed what I was answerable for.
           </p>
         </div>
 

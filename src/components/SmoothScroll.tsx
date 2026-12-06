@@ -15,15 +15,7 @@ export default function SmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    const onIntro = (e: Event) => {
-      if ((e as CustomEvent<boolean>).detail) lenis.stop();
-      else lenis.start();
-    };
-    window.addEventListener("pt:intro", onIntro);
-    if (document.documentElement.hasAttribute("data-intro")) lenis.stop();
-
     return () => {
-      window.removeEventListener("pt:intro", onIntro);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };

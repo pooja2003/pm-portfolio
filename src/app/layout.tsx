@@ -81,15 +81,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={`${display.variable} ${instrument.variable} ${plexMono.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script
-          // Runs before paint: skip the intro for returning visitors and for reduced motion.
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var d=document.documentElement;if(sessionStorage.getItem('pt-intro'))d.setAttribute('data-seen','');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.setAttribute('data-reduced','')}catch(e){}",
-          }}
-        />
-      </head>
       <body
         className="min-h-dvh flex flex-col bg-paper font-sans text-ink antialiased"
         // Browser extensions (e.g. ColorZilla) add attributes to <body> before React loads.

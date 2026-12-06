@@ -13,7 +13,7 @@ function MumbaiTime() {
     const id = window.setInterval(tick, 20_000);
     return () => window.clearInterval(id);
   }, []);
-  return <span className="tabular">{t ?? "--:--"} IST</span>;
+  return <span className="tabular">{t ? `${t} IST` : "IST, UTC+5:30"}</span>;
 }
 
 function CopyEmail({ email }: { email: string }) {

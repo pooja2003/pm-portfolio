@@ -14,8 +14,8 @@ export const path = [
     org: "Exceller Tech, Mumbai",
     points: [
       "Built QuillStudio from scratch as its only engineer, from first idea to a packaged Salesforce app.",
-      "Delivered Salesforce Agentforce AI workflows for enterprise clients, turning loosely defined asks into specs and cutting manual work by up to 40%.",
-      "Defined requirements for a CRM system for HOABL that supports 100k+ concurrent users at sub-second response.",
+      "Delivered Salesforce Agentforce AI workflows for enterprise clients, turning loosely defined asks into specs.",
+      "Defined requirements for a CRM system for HOABL, a client with a large user base.",
     ],
   },
   {
@@ -28,10 +28,10 @@ export const path = [
     ],
   },
   {
-    period: "2025",
+    period: "2026",
     title: "StratumAI, independent project",
     org: "Built and launched solo",
-    points: ["A multi-agent research tool, made 58% faster with a benchmark before launch."],
+    points: ["A multi-agent research tool whose three research agents run in parallel."],
   },
   {
     period: "2020 to 2024",

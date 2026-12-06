@@ -9,8 +9,9 @@ const links = [
   { id: "story", href: "/#story", label: "Story" },
   { id: "work", href: "/#work", label: "Work" },
   { id: "decisions", href: "/#decisions", label: "Decisions" },
+  { id: "practice", href: "/#practice", label: "Practice" },
 ];
-const sectionIds = ["story", "work", "decisions", "contact"];
+const sectionIds = ["story", "work", "decisions", "practice", "contact"];
 
 /** Which section is under the middle of the screen. Null at the hero. */
 function useActiveSection(enabled: boolean) {
@@ -46,8 +47,8 @@ export default function SiteHeader() {
     ? spied
     : pathname.startsWith("/work")
       ? "work"
-      : pathname.startsWith("/case-studies")
-        ? "decisions"
+      : pathname.startsWith("/case-studies") || pathname.startsWith("/practice")
+        ? "practice"
         : null;
 
   return (

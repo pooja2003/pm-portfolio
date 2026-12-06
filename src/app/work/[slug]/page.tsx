@@ -112,10 +112,10 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       title: "Key decisions",
       body: (
         <>
-          <p className="mb-6">Switch each record between the product reason and the engineering reality.</p>
+          <p className="mb-6">Each decision with the reason for it, how it was built, what it cost, and what backs it up.</p>
           <div className="grid grid-cols-1 gap-6">
             {records.map((r) => (
-              <DecisionRecordCard key={r.id} records={[r]} showLink={false} />
+              <DecisionRecordCard key={r.id} record={r} />
             ))}
           </div>
         </>
@@ -130,9 +130,11 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       body: (
         <>
           <p>{p.validation}</p>
-          <div className="mt-8">
-            <MetricRow items={p.outcome} note={p.outcomeNote ?? "Measured figures, not targets."} />
-          </div>
+          {p.outcome.length ? (
+            <div className="mt-8">
+              <MetricRow items={p.outcome} note={p.outcomeNote ?? "Measured figures, not targets."} />
+            </div>
+          ) : null}
         </>
       ),
     }
@@ -145,15 +147,14 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       body: (
         <>
           <p className="mb-5">
-            Client count shows QuillStudio is real, not that it is working. Each of these numbers settles a specific roadmap
-            call.
+            Each of these numbers settles a specific roadmap call.
           </p>
           <Bullets items={p.openQuestions} />
         </>
       ),
     });
   } else if (p.next) {
-    parts.push({ id: "next", title: "The next iteration", body: <Bullets items={p.next} /> });
+    parts.push({ id: "next", title: "What is still open", body: <Bullets items={p.next} /> });
   }
 
   return (

@@ -63,6 +63,10 @@ export type CaseStudy = {
   name: string;
   skillTag: string;
   program: string;
+  /** Individual by default. */
+  kind?: "individual" | "group";
+  /** Where the figures come from: research, public data, estimate or target. */
+  numbers?: string;
   oneLiner: string;
   context?: string[];
   problem?: string[];

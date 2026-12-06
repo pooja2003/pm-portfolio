@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { decisions } from "@/lib/data/decisions";
-import { caseStudies } from "@/lib/data/caseStudies";
 
-/** Decisions as an index: what was chosen, and what it cost. Shipped work first, practice after. */
+/** Decisions from shipped work only: what was chosen, and what it cost. Coursework lives in its own section. */
 export default function Decisions() {
-  // Product-policy calls first, engineering calls next, practice studies last.
-  const rank = (d: (typeof decisions)[number]) =>
-    d.source !== "shipped" ? 2 : d.project === "QuillStudio" ? 0 : 1;
-  const ordered = [...decisions].sort((a, b) => rank(a) - rank(b));
+  // Product-policy calls first, engineering calls after.
+  const order = ["QuillStudio", "Batsmen's Den", "StratumAI"];
+  const ordered = decisions
+    .filter((d) => d.source === "shipped")
+    .sort((a, b) => order.indexOf(a.project) - order.indexOf(b.project));
 
   return (
     <section id="decisions" aria-labelledby="decisions-title" className="px-4 py-[16vh] sm:px-6">
@@ -19,7 +19,7 @@ export default function Decisions() {
             has a <span className="accent text-[1.04em] font-normal">price.</span>
           </h2>
           <p className="max-w-[24rem] text-[1.05rem] leading-[1.5] text-ink-soft md:col-span-4 md:justify-self-end">
-            So I write down what each decision cost, not just what it bought.
+            From products in real use. For each one, what it cost, not just what it bought.
           </p>
         </div>
 
@@ -36,13 +36,7 @@ export default function Decisions() {
                     {d.title}
                   </span>
                   <span className="mt-2 flex items-center gap-2 text-[0.85rem] text-muted">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[0.72rem] font-medium ${
-                        d.source === "shipped" ? "bg-ink text-paper" : "bg-paper-deep text-ink-soft"
-                      }`}
-                    >
-                      {d.source === "shipped" ? "Shipped" : "Study"}
-                    </span>
+                    <span className="rounded-full bg-ink px-2 py-0.5 text-[0.72rem] font-medium text-paper">Shipped</span>
                     {d.project}
                   </span>
                 </span>
@@ -60,25 +54,6 @@ export default function Decisions() {
             </li>
           ))}
         </ol>
-
-        <div id="practice" className="mt-16 flex scroll-mt-28 flex-col gap-5 md:flex-row md:items-baseline md:gap-10">
-          <div className="shrink-0">
-            <p className="label text-muted">Product practice</p>
-            <p className="mt-1 text-[0.85rem] text-muted">Coursework, Airtribe AI-First PM Program</p>
-          </div>
-          <ul className="flex flex-wrap gap-2">
-            {caseStudies.map((c) => (
-              <li key={c.slug}>
-                <Link
-                  href={`/case-studies/${c.slug}`}
-                  className="inline-block rounded-full border border-rule px-4 py-2 text-[0.9rem] text-ink-soft transition-colors hover:border-ink hover:text-ink"
-                >
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
   );

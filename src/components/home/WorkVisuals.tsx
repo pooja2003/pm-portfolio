@@ -15,8 +15,11 @@ export function ApprovalVisual() {
   return (
     <div className="flex h-full flex-col justify-center gap-3">
       <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-        <span className="font-mono text-[0.78rem] text-[#9aa2ff]">{"{{client.name}}"}</span>
-        <span className="ml-auto hidden whitespace-nowrap rounded-full bg-[#1f7a4d]/25 px-2.5 py-1 text-[0.7rem] text-[#7fd1a6] sm:inline">14 tags valid</span>
+        <span className="text-[0.72rem] text-white/50">Template tag</span>
+        <code className="rounded-md bg-white/[0.06] px-2 py-1 font-mono text-[0.76rem] text-[#9aa2ff]">client.name</code>
+        <span aria-hidden className="text-white/40">→</span>
+        <span className="truncate text-[0.82rem] text-white/90">Acme Corp</span>
+        <span className="ml-auto hidden whitespace-nowrap rounded-full bg-[#1f7a4d]/25 px-2.5 py-1 text-[0.7rem] text-[#7fd1a6] sm:inline">Checked at upload</span>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {gate("Gate 1 · Template", "Before anyone can use it")}
@@ -67,7 +70,7 @@ export function ParallelVisual() {
           ))}
         </div>
       </div>
-      <p className="text-[0.85rem] text-ink-soft">Same 50 queries, both versions, before launch.</p>
+      <p className="text-[0.85rem] text-ink-soft">A brief waits only for the slowest agent.</p>
     </div>
   );
 }

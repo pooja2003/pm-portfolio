@@ -46,10 +46,10 @@ export const chapters: Chapter[] = [
     year: "2025",
     role: "Product Engineer",
     headline: "Built QuillStudio, alone.",
-    stat: { value: "1", label: "engineer, from first line to Salesforce security review" },
+    stat: { value: "1", label: "engineer, from first line to a packaged Salesforce app" },
     points: [
       "Designed its approval workflow: two independent gates, a 4-approver cap, and broken templates rejected at upload.",
-      "Shipped Agentforce AI workflows for enterprise clients that cut manual work by up to 40%.",
+      "Shipped Agentforce AI workflows for enterprise clients.",
     ],
   },
   {
@@ -85,8 +85,8 @@ export const works: Work[] = [
       "I built it as the only engineer, then took over as its Product Manager. Every approval rule in it exists because a real client's process needed it.",
     metrics: [
       { value: "10", label: "clients live" },
+      { value: "1,000+", label: "documents a month" },
       { value: "1", label: "engineer for v1" },
-      { value: "4", label: "on the team now" },
     ],
     visual: "approval",
     tone: "night",
@@ -96,10 +96,10 @@ export const works: Work[] = [
     name: "StratumAI",
     kicker: "Multi-agent company research",
     summary:
-      "Three AI agents were waiting on each other. I rebuilt them to run in parallel, and proved the gain on a benchmark before launch.",
+      "Three research agents ran one after another, though none needed the others' output. I made them run at the same time, so a brief waits only for the slowest one.",
     metrics: [
-      { value: "58%", label: "faster answers" },
-      { value: "50", label: "query benchmark" },
+      { value: "3", label: "agents running at once" },
+      { value: "Live", label: "public demo" },
     ],
     links: [
       { label: "Live demo", href: "https://stratumai.streamlit.app" },
@@ -109,13 +109,14 @@ export const works: Work[] = [
     tone: "paper",
   },
   {
+    slug: "batsmens-den",
     name: "Batsmen's Den",
-    kicker: "Booking and operations for a cricket facility",
+    kicker: "The ERP for a cricket facility I founded",
     summary:
-      "Nets, bowling machines, turf and coaching, all booked and run from one system I built for a real business with real customers.",
+      "I founded a cricket practice facility in Dombivli, then built the ERP it runs on: bookings, prepaid over packages, coaching fees, stock and staff pay.",
     metrics: [
-      { value: "Oct '26", label: "in daily use since" },
-      { value: "4", label: "services, one schedule" },
+      { value: "709", label: "bookings in 10 weeks" },
+      { value: "96%", label: "entered live" },
     ],
     visual: "booking",
     tone: "quiet",
