@@ -1,259 +1,219 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import ApprovalDiagram from "@/components/ApprovalDiagram";
 import Container from "@/components/Container";
-import Reveal from "@/components/Reveal";
+import SiteFooter from "@/components/SiteFooter";
+import DecisionRecordCard from "@/components/DecisionRecordCard";
+import Memo, { Bullets, MemoPart, MetricRow, TradeoffTable } from "@/components/Memo";
+import ParallelDiagram from "@/components/ParallelDiagram";
+import { decisions } from "@/lib/data/decisions";
 import { productWork } from "@/lib/data/productWork";
 
 export function generateStaticParams() {
   return productWork.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const project = productWork.find((p) => p.slug === slug);
-  if (!project) return {};
+  const p = productWork.find((x) => x.slug === slug);
+  if (!p) return {};
   return {
-    title: project.name,
-    description: project.tagline,
-    openGraph: { title: project.name, description: project.tagline },
+    title: p.name,
+    description: p.tagline,
+    openGraph: { title: `${p.name} · Pooja Tumma`, description: p.tagline },
   };
 }
 
-function Block({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="border-t border-line py-10 first:border-t-0 first:pt-0">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-        {label}
-      </p>
-      <div className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-        {children}
-      </div>
-    </div>
-  );
-}
-
-export default async function WorkDetail({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function WorkPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const project = productWork.find((p) => p.slug === slug);
-  if (!project) notFound();
+  const p = productWork.find((x) => x.slug === slug);
+  if (!p) notFound();
 
-  return (
-    <article className="py-16 sm:py-20">
-      <Container>
-        <Reveal>
-          <Link
-            href="/#work"
-            className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to product work
-          </Link>
+  const idx = productWork.findIndex((x) => x.slug === slug);
+  const nextProject = productWork[(idx + 1) % productWork.length];
+  const records = p.decisions
+    .map((id) => decisions.find((d) => d.id === id))
+    .filter((d): d is NonNullable<typeof d> => Boolean(d));
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-              {project.name}
-            </h1>
-            <span className="rounded-full border border-line-strong px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-muted">
-              {project.status}
-            </span>
+  const parts: MemoPart[] = [
+    {
+      id: "problem",
+      title: "The problem",
+      body: (
+        <div className="prose-memo">
+          {p.problem.map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+          {p.users ? (
+            <div className="mt-6">
+              <p className="label mb-3 text-muted">Who it affects</p>
+              <Bullets items={p.users} />
+            </div>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      id: "insight",
+      title: "What was actually going on",
+      body: (
+        <>
+          <blockquote className="border-l-2 border-mark pl-5 font-serif text-[1.35rem] leading-snug text-ink">{p.insight}</blockquote>
+          {p.discovery ? (
+            <div className="mt-8">
+              <p className="label mb-3 text-muted">How I found it</p>
+              <Bullets items={p.discovery} />
+            </div>
+          ) : null}
+        </>
+      ),
+    },
+  ];
+
+  if (p.phases) {
+    parts.push({
+      id: "role",
+      title: "Building it, then running it",
+      body: (
+        <ol className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {p.phases.map((ph) => (
+            <li key={ph.period} className="border-t-2 border-ink pt-4">
+              <p className="label tabular text-mark">{ph.period}</p>
+              <p className="mt-1 font-serif text-[1.3rem]">{ph.role}</p>
+              <div className="mt-3 text-[0.95rem]">
+                <Bullets items={ph.points} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      ),
+    });
+  }
+
+  parts.push(
+    {
+      id: "solution",
+      title: "The shape of the solution",
+      body: (
+        <>
+          {p.diagram === "parallel" ? <ParallelDiagram /> : null}
+          {p.diagram === "approval" ? <ApprovalDiagram /> : null}
+          <div className="mt-8">
+            <Bullets items={p.solution} />
           </div>
-          <p className="mt-3 max-w-2xl text-lg text-muted">
-            {project.tagline}
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 font-mono text-xs text-muted-2">
-            <span>Role: {project.role}</span>
-            <span>{project.timeframe}</span>
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {project.tags.map((t) => (
-              <span
-                key={t}
-                className="rounded-full bg-accent-soft px-2.5 py-1 text-xs text-accent"
-              >
-                {t}
-              </span>
+        </>
+      ),
+    },
+    {
+      id: "decisions",
+      title: "Key decisions",
+      body: (
+        <>
+          <p className="mb-6">Switch each record between the product reason and the engineering reality.</p>
+          <div className="grid grid-cols-1 gap-6">
+            {records.map((r) => (
+              <DecisionRecordCard key={r.id} records={[r]} showLink={false} />
             ))}
           </div>
+        </>
+      ),
+    },
+    ...(p.tradeoffs.length
+      ? [{ id: "tradeoffs", title: "Other tradeoffs I accepted", body: <TradeoffTable rows={p.tradeoffs} /> }]
+      : []),
+    {
+      id: "validation",
+      title: "How it was validated",
+      body: (
+        <>
+          <p>{p.validation}</p>
+          <div className="mt-8">
+            <MetricRow items={p.outcome} note={p.outcomeNote ?? "Measured figures, not targets."} />
+          </div>
+        </>
+      ),
+    }
+  );
 
-          {project.links && (
-            <div className="mt-6 flex flex-wrap gap-4">
-              {project.links.map((l) => (
-                <a
-                  key={l.label}
-                  href={l.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm text-fg transition-colors hover:border-accent hover:text-accent"
-                >
-                  {l.label}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              ))}
+  if (p.openQuestions) {
+    parts.push({
+      id: "next",
+      title: "The numbers that decide what's next",
+      body: (
+        <>
+          <p className="mb-5">
+            Client count shows QuillStudio is real, not that it is working. Each of these numbers settles a specific roadmap
+            call.
+          </p>
+          <Bullets items={p.openQuestions} />
+        </>
+      ),
+    });
+  } else if (p.next) {
+    parts.push({ id: "next", title: "The next iteration", body: <Bullets items={p.next} /> });
+  }
+
+  return (
+    <article>
+      <header className="border-b border-rule pb-12 pt-28 sm:pb-16 sm:pt-36">
+        <Container>
+          <Link href="/#work" className="link-ink text-[0.88rem] text-muted">
+            ← All work
+          </Link>
+          <p className="label mt-10 text-muted">
+            Case study <span className="text-rule-strong">·</span> <span className="text-ok">● {p.status}</span>
+          </p>
+          <h1 className="display mt-5 text-[clamp(3rem,8vw,7rem)]">{p.name}</h1>
+          <p className="mt-6 max-w-[44ch] text-pretty text-[1.25rem] leading-[1.4] text-ink-soft sm:text-[1.45rem]">{p.tagline}</p>
+
+          <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-6 border-t border-ink pt-5 text-[0.92rem] sm:grid-cols-4">
+            <div>
+              <dt className="label text-muted">Role</dt>
+              <dd className="mt-1.5">{p.role}</dd>
             </div>
-          )}
-        </Reveal>
-
-        <Reveal delay={0.1} className="mt-14 rounded-2xl border border-line bg-bg-raised p-6 sm:p-8">
-          <div className="font-mono text-4xl font-semibold text-fg sm:text-5xl">
-            {project.heroMetric.value}
-          </div>
-          <div className="mt-2 text-sm text-muted-2">
-            {project.heroMetric.label}
-            {project.heroMetric.detail ? ` — ${project.heroMetric.detail}` : ""}
-          </div>
-        </Reveal>
-
-        {project.ndaNote && (
-          <Reveal delay={0.15} className="mt-6 rounded-xl border border-metric-amber/30 bg-metric-amber/[0.06] p-5 text-sm leading-relaxed text-muted">
-            {project.ndaNote}
-          </Reveal>
-        )}
-
-        <div className="mt-8">
-          <Reveal>
-            <Block label="Problem">
-              <p>{project.problem}</p>
-            </Block>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <Block label="Insight">
-              <p>{project.insight}</p>
-            </Block>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <Block label="Product Decision">
-              <p>{project.decision}</p>
-            </Block>
-          </Reveal>
-
-          {project.discovery && project.discovery.length > 0 && (
-            <Reveal delay={0.12}>
-              <Block label="Discovery">
-                <ul className="space-y-3">
-                  {project.discovery.map((d) => (
-                    <li key={d} className="flex gap-2">
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-2" />
-                      {d}
-                    </li>
+            <div>
+              <dt className="label text-muted">When</dt>
+              <dd className="mt-1.5">{p.timeframe}</dd>
+            </div>
+            <div>
+              <dt className="label text-muted">Status</dt>
+              <dd className="mt-1.5">{p.status}</dd>
+            </div>
+            {p.links ? (
+              <div>
+                <dt className="label text-muted">Links</dt>
+                <dd className="mt-1.5 flex flex-col gap-1">
+                  {p.links.map((l) => (
+                    <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="link-ink">
+                      {l.label} ↗
+                    </a>
                   ))}
-                </ul>
-              </Block>
-            </Reveal>
-          )}
-
-          <Reveal delay={0.15}>
-            <Block label="Solution">
-              <ul className="space-y-3">
-                {project.solution.map((s) => (
-                  <li key={s} className="flex gap-2">
-                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </Block>
-          </Reveal>
-
-          {project.tradeoffs.length > 0 && (
-            <Reveal delay={0.18}>
-              <div className="border-t border-line py-10">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-                  Tradeoffs
-                </p>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {project.tradeoffs.map((t) => (
-                    <div
-                      key={t.decision}
-                      className="rounded-xl border border-line bg-bg-raised p-5"
-                    >
-                      <p className="text-sm font-medium text-fg">
-                        {t.decision}
-                      </p>
-                      <p className="mt-2 text-sm leading-relaxed text-muted">
-                        {t.cost}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                </dd>
               </div>
-            </Reveal>
-          )}
+            ) : null}
+          </dl>
 
-          <Reveal delay={0.2}>
-            <Block label="Validation">
-              <p>{project.validation}</p>
-            </Block>
-          </Reveal>
+          {p.note ? (
+            <p className="mt-8 max-w-[70ch] border-l-2 border-rule-strong pl-4 text-[0.86rem] leading-relaxed text-muted">{p.note}</p>
+          ) : null}
+        </Container>
+      </header>
 
-          {project.outcome.length > 0 && (
-            <Reveal delay={0.22}>
-              <div className="border-t border-line py-10">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-                  Outcome
-                </p>
-                <div className="mt-4 grid gap-6 sm:grid-cols-3">
-                  {project.outcome.map((m) => (
-                    <div key={m.label}>
-                      <div className="font-mono text-2xl font-semibold text-fg">
-                        {m.value}
-                      </div>
-                      <div className="mt-1 text-sm text-muted-2">
-                        {m.label}
-                      </div>
-                      {m.detail && (
-                        <div className="mt-0.5 text-xs text-muted-2">
-                          {m.detail}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          )}
-
-          {project.launch && (
-            <Reveal delay={0.25}>
-              <Block label="Launch">
-                <p>{project.launch}</p>
-              </Block>
-            </Reveal>
-          )}
-
-          {project.nextSteps && project.nextSteps.length > 0 && (
-            <Reveal delay={0.28}>
-              <Block label="What I'd do next">
-                <ul className="space-y-3">
-                  {project.nextSteps.map((n) => (
-                    <li key={n} className="flex gap-2">
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-2" />
-                      {n}
-                    </li>
-                  ))}
-                </ul>
-              </Block>
-            </Reveal>
-          )}
-        </div>
+      <Container className="py-12 sm:py-16">
+        <Memo parts={parts} />
       </Container>
+
+      <Container className="pb-20">
+        <Link href={`/work/${nextProject.slug}`} className="group block border-t border-ink pt-6">
+          <p className="label text-muted">Next case study</p>
+          <p className="mt-2 text-[clamp(1.8rem,3vw,2.6rem)] font-semibold tracking-[-0.04em] transition-colors group-hover:text-mark">{nextProject.name} →</p>
+          <p className="mt-1 text-ink-soft">{nextProject.tagline}</p>
+        </Link>
+      </Container>
+      <SiteFooter />
     </article>
   );
 }

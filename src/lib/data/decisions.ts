@@ -1,39 +1,126 @@
-import { Decision } from "@/lib/types";
+import { DecisionRecord } from "@/lib/types";
 
-export const decisions: Decision[] = [
+export const decisions: DecisionRecord[] = [
   {
-    decision: "Parallelize multi-agent execution instead of running agents sequentially.",
-    why: "Response time was scaling linearly with the number of agents a query touched — sequential execution was the default only because it was the simplest way to write the first version.",
-    tradeoff: "Higher orchestration complexity: Redis caching TTL, capped per-agent retry logic, and restart-survivable state all had to be built to make concurrency safe in a multi-user environment.",
-    evidence: "Controlled benchmark of the same 50 test queries against both the sequential and parallel versions.",
-    result: "58% latency reduction versus sequential execution, validated before public launch.",
+    id: "quill-gates",
+    title: "Split approval into two independent gates",
+    project: "QuillStudio",
+    source: "shipped",
+    kind: "Scope",
+    product:
+      "Legal wanted control over a template before anyone could generate from it. Operations wanted control over specific documents. One approval switch would have forced every client into someone else's process.",
+    engineering:
+      "Two gates, one on the template and one on each generated document, each optional per template type. A client can require both, either or neither.",
+    cost: "More configuration surface for admins to set up correctly.",
+    evidence: "Working sessions with the company's PM and TPM against real client approval scenarios.",
+    result: "Shipped in the product that is now live with 10 clients.",
+    href: "/work/quillstudio",
   },
   {
-    decision: "Split QuillStudio's approval into two independent gates — template-level and generated-document-level — instead of one combined switch.",
-    why: "Legal wanted control over the template before anyone could generate from it; ops wanted control over specific outputs. Forcing both into a single approval toggle meant every client had to accept someone else's process.",
-    tradeoff: "More configuration surface for admins to set up correctly, in exchange for not forcing a rigid one-size-fits-all approval model onto enterprise clients with different internal policies.",
-    evidence: "Working sessions with the product manager and technical product manager against real client approval scenarios.",
-    result: "A configurable two-gate model now in Salesforce security review, the final gate before AppExchange listing.",
+    id: "stratum-parallel",
+    title: "Run independent agents in parallel",
+    project: "StratumAI",
+    source: "shipped",
+    kind: "Validation",
+    product:
+      "People were waiting on answers, and the wait grew with every agent a question touched. For a public tool, wait time decides whether anyone stays to read the result.",
+    engineering:
+      "Only some agents depended on another's output. Independent agents now run concurrently, and dependent ones keep a sequential path, so speed never costs correctness.",
+    cost: "Concurrency forced caching, capped retries and restart-survivable state.",
+    evidence: "The same 50 queries, run through both versions before launch.",
+    result: "58% faster than sequential, measured before it shipped.",
+    href: "/work/stratumai",
   },
   {
-    decision: "Privacy by default, personalisation by consent, on EduAI's recommendation engine.",
-    why: "Deeper tracking produces more accurate recommendations, but GDPR and India's DPDP Act make broad data collection a compliance risk, and trust is a differentiator on a platform where users share career goals.",
-    tradeoff: "Deliberately accepted less personalisation accuracy at signup — only explicit onboarding-quiz data is collected by default — in exchange for regulatory safety and user trust as a competitive bet.",
-    evidence: "Duolingo and Peloton precedent: explicit gamification and stated preferences can drive strong engagement without invasive tracking.",
-    result: "A progressive, three-tier consent model (explicit preferences → opt-in behavioural signals → opt-in cross-device sync) written directly into the PRD's trade-off analysis, not deferred to a later compliance review.",
+    id: "quill-cap",
+    title: "Cap approvers at 4 per template",
+    project: "QuillStudio",
+    source: "shipped",
+    kind: "Tradeoff",
+    product:
+      "An unlimited approver list turns review into a committee, and every template launch moves at the pace of its slowest reviewer.",
+    engineering:
+      "A hard limit of 4 approvers, enforced in both approval gates, keeps every approval chain short and traceable.",
+    cost: "Clients with large legal teams must choose a smaller approval group.",
+    evidence: "Input from the PM and TPM during template configuration design.",
+    result: "A bounded, accountable review step in both gates.",
+    href: "/work/quillstudio",
   },
   {
-    decision: "Cap QuillStudio's template approvers at 4 per template.",
-    why: "Unbounded reviewer lists turn approval into an unaccountable committee and slow every template launch down to the pace of its slowest reviewer.",
-    tradeoff: "Clients with larger legal or compliance teams have to designate a smaller approval subset rather than including everyone who wants visibility.",
-    evidence: "Direct input from the product manager and technical product manager during template-type configuration design.",
-    result: "A bounded, accountable review step built into both approval gates.",
+    id: "quill-validate",
+    title: "Reject broken templates at upload, not at generation",
+    project: "QuillStudio",
+    source: "shipped",
+    kind: "Tradeoff",
+    product:
+      "A broken template should fail while an admin is setting it up, not later when someone generates a document from it.",
+    engineering:
+      "Every dynamic tag is extracted and validated when the template is uploaded. An invalid tag blocks the save with a clear error.",
+    cost: "Slower template onboarding, because every bad tag must be fixed before saving.",
+    evidence: "Built into the upload flow: an invalid tag fails immediately with a clear error.",
+    result: "No document can be generated from a template with an unresolved tag.",
+    href: "/work/quillstudio",
   },
   {
-    decision: "Build first — Smart Interest Graph Onboarding and First Tweet Made Easy — instead of the highest RICE-scored epic.",
-    why: "SoFeed (the satisfaction-optimised feed algorithm) scored the highest RICE score at 7,875, but needed 8 months of ML retraining. The two onboarding epics scored lower individually but needed only 6 combined person-months and had the highest confidence.",
-    tradeoff: "Delaying the single highest-scoring initiative in exchange for two lower-effort, higher-confidence wins that compound into a stronger new-user base before the expensive bet ships.",
-    evidence: "RICE modelling across reach, impact, and confidence for all four proposed growth epics.",
-    result: "A sequenced build order — E1 + E2 first, E3 as the Q3 flagship, E4 de-risked with a single-geography pilot — instead of a flat ranked feature list.",
+    id: "stratum-retry",
+    title: "Retry failed agents, but cap the retries",
+    project: "StratumAI",
+    source: "shipped",
+    kind: "Tradeoff",
+    product:
+      "One flaky API call should not sink an entire research brief the user is waiting for.",
+    engineering:
+      "Each agent retries on transient failure, up to a fixed count. Uncapped retries would trade speed for reliability with no ceiling.",
+    cost: "Added latency and duplicate cost on every retried call.",
+    evidence: "Designed for transient failures in external search and model calls.",
+    result: "Higher reliability without unbounded waiting.",
+    href: "/work/stratumai",
+  },
+  {
+    id: "x-sequence",
+    title: "Build two smaller wins before the top-scoring epic",
+    project: "X (Twitter) growth study",
+    source: "study",
+    kind: "Prioritization",
+    product:
+      "The highest RICE score belonged to a feed redesign needing 8 months of ML retraining. Two onboarding epics scored lower but compounded into a stronger new-user base sooner.",
+    engineering:
+      "The two onboarding epics needed 6 person-months combined and carried the highest confidence, against 8 months of model work for the feed.",
+    cost: "Delaying the single highest-scoring initiative.",
+    evidence: "RICE scoring across reach, impact, confidence and effort for all four epics.",
+    result: "A sequenced build order instead of a flat ranked list.",
+    href: "/case-studies/twitter-aarrr",
+  },
+  {
+    id: "eduai-privacy",
+    title: "Privacy by default, personalisation by consent",
+    project: "EduAI PRD",
+    source: "study",
+    kind: "Scope",
+    product:
+      "Users share career goals on a learning platform, so trust is a differentiator. Broad tracking is also a compliance risk under GDPR and India's DPDP Act.",
+    engineering:
+      "Only the onboarding quiz is collected by default. Behavioural signals and cross-device sync are opt-in tiers.",
+    cost: "Less accurate recommendations at sign-up.",
+    evidence: "Duolingo and Peloton show stated preferences can drive engagement without invasive tracking.",
+    result: "A three-tier consent model written into the PRD itself.",
+    href: "/case-studies/eduai",
+  },
+  {
+    id: "vitafit-gates",
+    title: "Gate each rollout phase on a metric, not a date",
+    project: "VitaFit PRD",
+    source: "study",
+    kind: "Validation",
+    product:
+      "Day-30 retention sat at 14% against a 22% category benchmark. A phased rollout with A/B tests shows which feature actually moves it.",
+    engineering:
+      "Four phases from 25 beta users to full rollout, each with an explicit pass condition such as +8 points on Day-7 retention.",
+    cost: "A slower path to general availability.",
+    evidence: "Phase criteria tied to the PRD's retention targets.",
+    result: "A rollout plan that stops itself when a feature does not work.",
+    href: "/case-studies/vitafit",
   },
 ];
+
+export const featuredDecisionIds = ["quill-gates", "stratum-parallel"];

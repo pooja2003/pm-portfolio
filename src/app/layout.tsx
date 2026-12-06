@@ -1,81 +1,111 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
+import SiteHeader from "@/components/SiteHeader";
+import SmoothScroll from "@/components/SmoothScroll";
+import { profile } from "@/lib/data/profile";
 
-const SITE_URL = "https://pooja-tumma.vercel.app";
+const display = localFont({
+  src: [
+    { path: "./fonts/inter-tight-latin-wght-normal.woff2", style: "normal", weight: "100 900" },
+    { path: "./fonts/inter-tight-latin-wght-italic.woff2", style: "italic", weight: "100 900" },
+  ],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const instrument = localFont({
+  src: [
+    { path: "./fonts/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+const plexMono = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+  ],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
+
+const title = "Pooja Tumma, Product Manager";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Pooja Tumma — Product Engineer to Product Manager",
-    template: "%s — Pooja Tumma",
-  },
-  description:
-    "Product engineer with 2+ years shipping enterprise AI and integration systems used by 100k+ concurrent users, moving into product management. Built and shipped StratumAI, a multi-agent orchestration platform, validated with a 58% latency reduction on a 50-query benchmark.",
+  metadataBase: new URL(profile.siteUrl),
+  title: { default: title, template: "%s · Pooja Tumma" },
+  description: profile.description,
   keywords: [
     "Pooja Tumma",
     "Product Manager",
-    "APM",
     "Associate Product Manager",
-    "AI Product Manager",
     "Technical Product Manager",
-    "Product Engineer",
-    "Salesforce Agentforce",
+    "AI Product Manager",
+    "QuillStudio",
     "StratumAI",
+    "Salesforce",
+    "B2B SaaS",
   ],
-  authors: [{ name: "Pooja Tumma", url: SITE_URL }],
-  creator: "Pooja Tumma",
-  icons: {
-    icon: "/icon.svg",
-  },
+  authors: [{ name: profile.name, url: profile.siteUrl }],
+  creator: profile.name,
+  icons: { icon: "/icon.svg" },
   manifest: "/site.webmanifest",
   openGraph: {
     type: "website",
-    url: SITE_URL,
-    title: "Pooja Tumma — Product Engineer to Product Manager",
-    description:
-      "Product thinking, technical execution, and AI expertise. From StratumAI's 58% latency reduction to enterprise Salesforce Agentforce deployments serving 100k+ concurrent users.",
-    siteName: "Pooja Tumma",
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Pooja Tumma — Product Engineer to Product Manager",
-      },
-    ],
+    url: profile.siteUrl,
+    title,
+    description: profile.headline,
+    siteName: profile.name,
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: title }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pooja Tumma — Product Engineer to Product Manager",
-    description:
-      "Product thinking, technical execution, and AI expertise. Built and shipped StratumAI, validated with a 58% latency reduction.",
+    title,
+    description: profile.headline,
     images: ["/opengraph-image"],
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export const viewport: Viewport = {
+  themeColor: "#f2f2ef",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="h-full">
-      <body className="min-h-full flex flex-col bg-bg text-fg antialiased font-sans selection:bg-accent selection:text-bg">
+    <html
+      lang="en"
+      className={`${display.variable} ${instrument.variable} ${plexMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          // Runs before paint: skip the intro for returning visitors and for reduced motion.
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var d=document.documentElement;if(sessionStorage.getItem('pt-intro'))d.setAttribute('data-seen','');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.setAttribute('data-reduced','')}catch(e){}",
+          }}
+        />
+      </head>
+      <body
+        className="min-h-dvh flex flex-col bg-paper font-sans text-ink antialiased"
+        // Browser extensions (e.g. ColorZilla) add attributes to <body> before React loads.
+        suppressHydrationWarning
+      >
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-bg focus:font-medium"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
         >
           Skip to content
         </a>
-        <Nav />
+        <SmoothScroll />
+        <SiteHeader />
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer />
       </body>
     </html>
   );

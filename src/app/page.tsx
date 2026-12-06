@@ -1,29 +1,23 @@
-import Hero from "@/components/Hero";
-import ProductWork from "@/components/ProductWork";
-import CaseStudies from "@/components/CaseStudies";
-import Experience from "@/components/Experience";
-import Principles from "@/components/Principles";
-import AIThinking from "@/components/AIThinking";
-import Toolkit from "@/components/Toolkit";
-import DecisionLog from "@/components/DecisionLog";
-import Achievements from "@/components/Achievements";
-import About from "@/components/About";
-import Contact from "@/components/Contact";
+import Loader from "@/components/Loader";
+import Hero from "@/components/home/Hero";
+import Manifesto from "@/components/home/Manifesto";
+import Story from "@/components/home/Story";
+import Credentials from "@/components/home/Credentials";
+import WorkStack from "@/components/home/WorkStack";
+import Decisions from "@/components/home/Decisions";
+import Finale from "@/components/home/Finale";
 
 export default function Home() {
   return (
     <>
+      <Loader />
       <Hero />
-      <ProductWork />
-      <CaseStudies />
-      <Experience />
-      <Principles />
-      <AIThinking />
-      <Toolkit />
-      <DecisionLog />
-      <Achievements />
-      <About />
-      <Contact />
+      <Manifesto />
+      <Story />
+      <Credentials />
+      <WorkStack />
+      <Decisions />
+      <Finale />
     </>
   );
 }

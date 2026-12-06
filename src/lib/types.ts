@@ -4,41 +4,60 @@ export type Metric = {
   detail?: string;
 };
 
-export type CaseStudySection = {
-  heading: string;
-  body: string[];
-};
-
 export type Tradeoff = {
   decision: string;
   cost: string;
 };
 
-// Deep template used for the 3 hero "Product Work" projects
+/** One decision, readable through two lenses. The signature element of the site. */
+export type DecisionRecord = {
+  id: string;
+  title: string;
+  project: string;
+  /** "shipped" = real product work. "study" = Airtribe practice case study. */
+  source: "shipped" | "study";
+  kind: "Tradeoff" | "Scope" | "Validation" | "Prioritization";
+  product: string;
+  engineering: string;
+  cost: string;
+  evidence: string;
+  result: string;
+  href?: string;
+};
+
+export type Phase = {
+  period: string;
+  role: string;
+  points: string[];
+};
+
 export type ProductWork = {
   slug: string;
   name: string;
   tagline: string;
+  problemShort: string;
   role: string;
   timeframe: string;
   status: string;
-  tags: string[];
-  heroMetric: Metric;
   links?: { label: string; href: string }[];
-  problem: string;
+  note?: string;
+  problem: string[];
+  users?: string[];
   insight: string;
-  decision: string;
   discovery?: string[];
+  phases?: Phase[];
+  diagram?: "parallel" | "approval";
   solution: string[];
+  decisions: string[];
   tradeoffs: Tradeoff[];
   validation: string;
   outcome: Metric[];
-  launch?: string;
-  nextSteps?: string[];
-  ndaNote?: string;
+  /** What the outcome figures do and do not show. */
+  outcomeNote?: string;
+  openQuestions?: string[];
+  next?: string[];
 };
 
-// Lighter template used for the 9 Airtribe / PM case studies
 export type CaseStudy = {
   slug: string;
   name: string;
@@ -58,31 +77,4 @@ export type CaseStudy = {
   outcome?: string[];
   nextSteps?: string[];
   credit?: string;
-};
-
-export type Principle = {
-  title: string;
-  body: string;
-};
-
-export type ToolkitGroup = {
-  category: string;
-  items: string[];
-};
-
-export type Decision = {
-  decision: string;
-  why: string;
-  tradeoff: string;
-  evidence: string;
-  result: string;
-};
-
-export type ExperienceBullet = {
-  text: string;
-};
-
-export type Achievement = {
-  title: string;
-  detail: string;
 };

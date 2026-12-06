@@ -1,262 +1,123 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import Container from "@/components/Container";
-import Reveal from "@/components/Reveal";
+import SiteFooter from "@/components/SiteFooter";
+import Memo, { Bullets, MemoPart, MetricRow, TradeoffTable } from "@/components/Memo";
 import { caseStudies } from "@/lib/data/caseStudies";
+import { practiceGroups } from "@/lib/data/practice";
 
 export function generateStaticParams() {
   return caseStudies.map((c) => ({ slug: c.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const study = caseStudies.find((c) => c.slug === slug);
-  if (!study) return {};
+  const c = caseStudies.find((x) => x.slug === slug);
+  if (!c) return {};
   return {
-    title: study.name,
-    description: study.oneLiner,
-    openGraph: { title: study.name, description: study.oneLiner },
+    title: `${c.name} (practice study)`,
+    description: c.oneLiner,
+    openGraph: { title: `${c.name} · Pooja Tumma`, description: c.oneLiner },
   };
 }
 
-function Block({
-  label,
-  color = "text-accent",
-  children,
-}: {
-  label: string;
-  color?: string;
-  children: React.ReactNode;
-}) {
+function Paras({ items }: { items: string[] }) {
   return (
-    <div className="border-t border-line py-9 first:border-t-0 first:pt-0">
-      <p className={`font-mono text-xs uppercase tracking-[0.2em] ${color}`}>
-        {label}
-      </p>
-      <div className="mt-4 max-w-2xl">{children}</div>
+    <div className="prose-memo">
+      {items.map((t) => (
+        <p key={t}>{t}</p>
+      ))}
     </div>
   );
 }
 
-function List({ items }: { items: string[] }) {
+function Titled({ items }: { items: { title: string; detail: string }[] }) {
   return (
-    <ul className="space-y-3 text-base leading-relaxed text-muted">
-      {items.map((d) => (
-        <li key={d} className="flex gap-2">
-          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-muted-2" />
-          {d}
+    <ul className="divide-y divide-rule border-y border-rule">
+      {items.map((s) => (
+        <li key={s.title} className="py-4">
+          <p className="font-medium text-ink">{s.title}</p>
+          <p className="mt-1">{s.detail}</p>
         </li>
       ))}
     </ul>
   );
 }
 
-export default async function CaseStudyDetail({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const study = caseStudies.find((c) => c.slug === slug);
-  if (!study) notFound();
+  const c = caseStudies.find((x) => x.slug === slug);
+  if (!c) notFound();
+
+  const order = practiceGroups.flatMap((g) => g.slugs);
+  const next = caseStudies.find((x) => x.slug === order[(order.indexOf(slug) + 1) % order.length]) ?? caseStudies[0];
+  const group = practiceGroups.find((g) => g.slugs.includes(slug));
+
+  const parts: MemoPart[] = [];
+  if (c.context) parts.push({ id: "context", title: "Context", body: <Paras items={c.context} /> });
+  if (c.problem) parts.push({ id: "problem", title: "The problem", body: <Paras items={c.problem} /> });
+  if (c.users) parts.push({ id: "users", title: "Who I studied", body: <Bullets items={c.users} /> });
+  if (c.research) parts.push({ id: "research", title: "What I did", body: <Paras items={c.research} /> });
+  if (c.insights) parts.push({ id: "insights", title: "What I found", body: <Titled items={c.insights} /> });
+  if (c.productGoal)
+    parts.push({
+      id: "goal",
+      title: "The goal",
+      body: <blockquote className="border-l-2 border-mark pl-5 font-serif text-[1.3rem] leading-snug text-ink">{c.productGoal}</blockquote>,
+    });
+  if (c.solution) parts.push({ id: "solution", title: "What I proposed", body: <Titled items={c.solution} /> });
+  if (c.prioritization) parts.push({ id: "prioritization", title: "Order and sequencing", body: <Bullets items={c.prioritization} /> });
+  if (c.tradeoffs && c.tradeoffs.length) parts.push({ id: "tradeoffs", title: "Tradeoffs", body: <TradeoffTable rows={c.tradeoffs} /> });
+  if (c.metrics)
+    parts.push({
+      id: "metrics",
+      title: "The numbers",
+      body: (
+        <MetricRow
+          items={c.metrics}
+          note="Figures come from the study's research and assumptions. Anything marked target is a proposal, not a measured result."
+        />
+      ),
+    });
+  if (c.outcome) parts.push({ id: "outcome", title: "Where it landed", body: <Bullets items={c.outcome} /> });
+  if (c.nextSteps) parts.push({ id: "next", title: "Next", body: <Bullets items={c.nextSteps} /> });
 
   return (
-    <article className="py-16 sm:py-20">
-      <Container>
-        <Reveal>
-          <Link
-            href="/#case-studies"
-            className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to case studies
+    <article>
+      <header className="border-b border-rule pb-12 pt-28 sm:pb-16 sm:pt-36">
+        <Container>
+          <Link href="/#practice" className="link-ink text-[0.88rem] text-muted">
+            ← All practice studies
           </Link>
-
-          <p className="mt-8 font-mono text-xs uppercase tracking-wide text-accent">
-            {study.skillTag}
+          <p className="label mt-10 text-muted">
+            ○ Practice study <span className="text-rule-strong">·</span> {group?.skill ?? c.skillTag}
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-            {study.name}
+          <h1 className="display mt-5 max-w-[16ch] text-balance text-[clamp(2.6rem,6.4vw,5.6rem)]">
+            {c.name}
           </h1>
-          <p className="mt-3 max-w-2xl text-lg text-muted">
-            {study.oneLiner}
+          <p className="mt-6 max-w-[48ch] text-pretty text-[1.2rem] leading-[1.45] text-ink-soft sm:text-[1.35rem]">{c.oneLiner}</p>
+          <p className="mt-8 max-w-[70ch] border-l-2 border-rule-strong pl-4 text-[0.86rem] leading-relaxed text-muted">
+            {c.program}. Written as practice on a real product I don&apos;t work on, not as shipped work. Numbers here are public estimates or assumptions made for the exercise, not company data.
+            {c.credit ? ` ${c.credit}` : ""}
           </p>
-          <p className="mt-4 font-mono text-xs text-muted-2">
-            {study.program}
-          </p>
+        </Container>
+      </header>
 
-          {study.credit && (
-            <div className="mt-6 max-w-2xl rounded-xl border border-metric-amber/30 bg-metric-amber/[0.06] p-5 text-sm leading-relaxed text-muted">
-              {study.credit}
-            </div>
-          )}
-        </Reveal>
-
-        <div className="mt-10">
-          {study.context && (
-            <Reveal>
-              <Block label="Context">
-                <List items={study.context} />
-              </Block>
-            </Reveal>
-          )}
-          {study.problem && (
-            <Reveal delay={0.04}>
-              <Block label="Problem">
-                <List items={study.problem} />
-              </Block>
-            </Reveal>
-          )}
-          {study.users && (
-            <Reveal delay={0.08}>
-              <Block label="Users">
-                <List items={study.users} />
-              </Block>
-            </Reveal>
-          )}
-          {study.research && (
-            <Reveal delay={0.1}>
-              <Block label="Research / Evidence">
-                <List items={study.research} />
-              </Block>
-            </Reveal>
-          )}
-          {study.insights && (
-            <Reveal delay={0.12}>
-              <div className="border-t border-line py-9">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-                  Insights
-                </p>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {study.insights.map((ins) => (
-                    <div
-                      key={ins.title}
-                      className="rounded-xl border border-line bg-bg-raised p-5"
-                    >
-                      <p className="text-sm font-medium text-fg">
-                        {ins.title}
-                      </p>
-                      <p className="mt-2 text-sm leading-relaxed text-muted">
-                        {ins.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          )}
-          {study.productGoal && (
-            <Reveal delay={0.14}>
-              <Block label="Product Goal">
-                <p className="text-base leading-relaxed text-muted">
-                  {study.productGoal}
-                </p>
-              </Block>
-            </Reveal>
-          )}
-          {study.prioritization && (
-            <Reveal delay={0.16}>
-              <Block label="Prioritization">
-                <List items={study.prioritization} />
-              </Block>
-            </Reveal>
-          )}
-          {study.solution && (
-            <Reveal delay={0.18}>
-              <div className="border-t border-line py-9">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-                  Solution
-                </p>
-                <div className="mt-4 space-y-4">
-                  {study.solution.map((s) => (
-                    <div
-                      key={s.title}
-                      className="rounded-xl border border-line bg-bg-raised p-5"
-                    >
-                      <p className="text-sm font-medium text-fg">
-                        {s.title}
-                      </p>
-                      <p className="mt-2 text-sm leading-relaxed text-muted">
-                        {s.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          )}
-          {study.tradeoffs && study.tradeoffs.length > 0 && (
-            <Reveal delay={0.2}>
-              <div className="border-t border-line py-9">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-metric-rose">
-                  Tradeoffs
-                </p>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {study.tradeoffs.map((t) => (
-                    <div
-                      key={t.decision}
-                      className="rounded-xl border border-line bg-bg-raised p-5"
-                    >
-                      <p className="text-sm font-medium text-fg">
-                        {t.decision}
-                      </p>
-                      <p className="mt-2 text-sm leading-relaxed text-muted">
-                        {t.cost}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          )}
-          {study.metrics && (
-            <Reveal delay={0.22}>
-              <div className="border-t border-line py-9">
-                <p className="font-mono text-xs uppercase tracking-[0.2em] text-metric-green">
-                  Metrics
-                </p>
-                <div className="mt-4 grid gap-6 sm:grid-cols-3">
-                  {study.metrics.map((m) => (
-                    <div key={m.label}>
-                      <div className="font-mono text-2xl font-semibold text-fg">
-                        {m.value}
-                      </div>
-                      <div className="mt-1 text-sm text-muted-2">
-                        {m.label}
-                      </div>
-                      {m.detail && (
-                        <div className="mt-0.5 text-xs text-muted-2">
-                          {m.detail}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          )}
-          {study.outcome && (
-            <Reveal delay={0.24}>
-              <Block label="Outcome">
-                <List items={study.outcome} />
-              </Block>
-            </Reveal>
-          )}
-          {study.nextSteps && (
-            <Reveal delay={0.26}>
-              <Block label="What I'd do next">
-                <List items={study.nextSteps} />
-              </Block>
-            </Reveal>
-          )}
-        </div>
+      <Container className="py-12 sm:py-16">
+        <Memo parts={parts} />
       </Container>
+
+      <Container className="pb-20">
+        <Link href={`/case-studies/${next.slug}`} className="group block border-t border-ink pt-6">
+          <p className="label text-muted">Next study</p>
+          <p className="mt-2 text-[clamp(1.8rem,3vw,2.6rem)] font-semibold tracking-[-0.04em] transition-colors group-hover:text-mark">{next.name} →</p>
+          <p className="mt-1 text-ink-soft">{next.oneLiner}</p>
+        </Link>
+      </Container>
+      <SiteFooter />
     </article>
   );
 }

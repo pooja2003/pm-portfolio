@@ -1,8 +1,8 @@
 {
-  "name": "Pooja Tumma — Product Engineer to Product Manager",
+  "name": "Pooja Tumma, Product Manager",
   "short_name": "Pooja Tumma",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }],
-  "theme_color": "#09090b",
-  "background_color": "#09090b",
+  "theme_color": "#f5f1e8",
+  "background_color": "#f5f1e8",
   "display": "standalone"
 }

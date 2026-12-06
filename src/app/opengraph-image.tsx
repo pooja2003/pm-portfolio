@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Pooja Tumma — Product Engineer to Product Manager";
+export const alt = "Pooja Tumma, Product Manager. I built QuillStudio as its only engineer. Now I'm its Product Manager.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,49 +14,30 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#09090b",
-          padding: "80px",
-          fontFamily: "sans-serif",
+          background: "#f5f1e8",
+          padding: "72px 80px",
+          color: "#17181c",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            fontSize: 22,
-            letterSpacing: 4,
-            textTransform: "uppercase",
-            color: "#8b7cff",
-          }}
-        >
-          Product Engineer → Product Manager
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, letterSpacing: 3, color: "#5d5950" }}>
+          <div style={{ display: "flex" }}>POOJA TUMMA</div>
+          <div style={{ display: "flex", color: "#b23a1c" }}>PRODUCT MANAGER</div>
         </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 24,
-          }}
-        >
-          <div style={{ display: "flex", fontSize: 72, fontWeight: 700, color: "#f4f4f2" }}>
-            Pooja Tumma
-          </div>
-          <div style={{ display: "flex", fontSize: 30, color: "#9c9ca6", maxWidth: 900 }}>
-            Product thinking, technical execution, and AI expertise.
-          </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ display: "flex", fontSize: 66, lineHeight: 1.08, maxWidth: 1000 }}>I built QuillStudio as its only engineer.</div>
+          <div style={{ display: "flex", fontSize: 66, lineHeight: 1.08, color: "#b23a1c" }}>Now I&apos;m its Product Manager.</div>
         </div>
-        <div style={{ display: "flex", gap: 56 }}>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 44, fontWeight: 700, color: "#f4f4f2" }}>58%</div>
-            <div style={{ display: "flex", fontSize: 18, color: "#6c6c76" }}>latency cut, StratumAI</div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 44, fontWeight: 700, color: "#f4f4f2" }}>100k+</div>
-            <div style={{ display: "flex", fontSize: 18, color: "#6c6c76" }}>concurrent users served</div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 44, fontWeight: 700, color: "#f4f4f2" }}>6 / 6</div>
-            <div style={{ display: "flex", fontSize: 18, color: "#6c6c76" }}>deployments, zero incidents</div>
-          </div>
+        <div style={{ display: "flex", gap: 64, borderTop: "2px solid #17181c", paddingTop: 24 }}>
+          {[
+            ["10", "clients live"],
+            ["4", "person team"],
+            ["58%", "faster, benchmarked"],
+          ].map(([v, l]) => (
+            <div key={l} style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ display: "flex", fontSize: 48 }}>{v}</div>
+              <div style={{ display: "flex", fontSize: 20, color: "#5d5950" }}>{l}</div>
+            </div>
+          ))}
         </div>
       </div>
     ),

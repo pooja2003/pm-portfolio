@@ -2,115 +2,115 @@ import { ProductWork } from "@/lib/types";
 
 export const productWork: ProductWork[] = [
   {
-    slug: "stratumai",
-    name: "StratumAI",
-    tagline: "Parallel multi-agent orchestration, validated before it shipped.",
-    role: "Product Owner — solo",
-    timeframe: "2025",
-    status: "Publicly launched",
-    tags: ["AI Orchestration", "Multi-Agent Systems", "Product Owner"],
-    heroMetric: { label: "Latency reduction vs. sequential execution", value: "58%", detail: "50-query controlled benchmark" },
-    links: [
-      { label: "Live Demo", href: "https://stratumai.streamlit.app" },
-      { label: "GitHub", href: "https://github.com/pooja2003" },
-    ],
-    problem:
-      "StratumAI runs multiple AI agents against a single query to produce a complete answer. In the first working version, those agents ran sequentially — one finished before the next started. Response time scaled linearly with the number of agents a query touched: a query needing three agents took roughly three times as long as a query needing one.",
-    insight:
-      "Watching the sequential version under test load made the problem concrete, not theoretical. For a publicly reachable tool with no captive audience, latency wasn't a technical nicety — it was the single biggest lever on whether someone stayed to see the output or closed the tab. The bottleneck wasn't model quality or prompt design. It was an architecture decision: agents were waiting on each other when most of them didn't need to.",
-    decision:
-      "Parallelize agent execution wherever agents didn't have a genuine data dependency on each other's output, instead of running the whole chain sequentially by default.",
-    discovery: [
-      "Mapped which agents in the pipeline actually depended on another agent's output versus which were running sequentially only because that was the simplest way to write the first version.",
-      "Confirmed the assumption with a timing breakdown per agent call — the independent agents were, on average, taking as long individually as the dependent ones, meaning there was no free lunch hiding in 'just make it faster'; the fix had to be structural.",
-    ],
-    solution: [
-      "Rebuilt the orchestration layer so independent agents fire concurrently, with results aggregated once all required outputs are back.",
-      "Kept a sequential fallback path for agents with genuine data dependencies, so correctness never got traded for speed.",
-      "Added Redis-backed caching so repeat or overlapping queries didn't force a full agent re-run.",
-    ],
-    tradeoffs: [
-      { decision: "Redis caching with a bounded TTL", cost: "Faster repeat queries and lower compute cost, at the cost of occasionally serving a slightly stale result inside the TTL window instead of always recomputing fresh." },
-      { decision: "Per-agent retry logic with a capped retry count", cost: "Higher reliability when a single agent call fails transiently, at the cost of added latency and duplicate compute on the retried call — uncapped retries would have traded speed for reliability with no ceiling." },
-      { decision: "Restart-survivable intermediate state", cost: "A multi-user environment can't afford to lose in-flight work on a restart, so state had to persist — which is real engineering complexity a simpler, stateless, restart-from-scratch design would have avoided." },
-    ],
-    validation:
-      "Before shipping the parallel version, I ran a controlled benchmark: the same 50 test queries against both the sequential baseline and the new parallel orchestration, holding everything else constant. The comparison had to happen before launch, not after — a speed claim without a baseline benchmark is a guess.",
-    outcome: [
-      { label: "Latency reduction vs. sequential execution", value: "58%", detail: "Measured across the 50-query benchmark set" },
-      { label: "Benchmark queries", value: "50", detail: "Controlled, same-query comparison" },
-      { label: "Lifecycle owned solo", value: "100%", detail: "Problem framing, architecture, build, and public launch" },
-    ],
-    launch: "Publicly launched at stratumai.streamlit.app.",
-    nextSteps: [
-      "Expand the benchmark set past 50 queries to stress-test the parallel path under more varied query shapes, not just confirm the average.",
-      "Surface per-agent cost and latency to the user, so the speed/cost tradeoff embedded in the caching and retry logic is visible instead of assumed.",
-    ],
-  },
-  {
     slug: "quillstudio",
     name: "QuillStudio",
-    tagline: "A Salesforce document-generation product with configurable, two-stage approval gates.",
-    role: "Sole engineer, embedded in product discussions",
-    timeframe: "2024 – Present",
-    status: "In Salesforce security review, pre-AppExchange listing",
-    tags: ["Salesforce 2GP", "Enterprise Product", "Approval Workflows"],
-    heroMetric: { label: "Built solo, guided by a TPM + PM", value: "1 engineer", detail: "Concept through build" },
-    ndaNote:
-      "QuillStudio is a Salesforce 2nd-Generation Managed Package built at Exceller Tech. Under NDA, this case study covers the product decisions and workflow design I contributed to and built — not the internal architecture, data model, or implementation.",
-    problem:
-      "Enterprise Salesforce clients needed a way to generate documents — contracts, approval forms, client-facing paperwork — directly from CRM records, with review built in before anything went out. The alternative most teams default to is a manual, off-platform process: export data, fill a template by hand, route it for sign-off over email. That's slow, and every manual handoff is a place a client's actual approval policy quietly gets lost.",
+    tagline: "A Salesforce-native document generation app. I built it alone, then took over running it.",
+    problemShort: "Enterprise teams were filling document templates by hand, and every manual handoff lost a client's approval policy.",
+    role: "Sole engineer, then Product Manager",
+    timeframe: "2025 to now",
+    status: "Live with 10 clients",
+    note:
+      "QuillStudio is a Salesforce managed package built at Exceller Tech. This case study covers product decisions and workflow design, not the internal architecture or data model.",
+    problem: [
+      "Enterprise Salesforce teams need contracts, approval forms and client paperwork generated straight from CRM records, with review built in before anything goes out.",
+      "The default is a manual, off-platform process: export the data, fill a template by hand, chase sign-off over email. It is slow, and every handoff is a place where a client's real approval policy quietly gets lost.",
+    ],
+    users: [
+      "Template authors, often legal or admin teams, who need confidence that a broken template can never reach production.",
+      "Document generators in sales and operations, who need a fast path when no review is needed and a real approval trail when it is.",
+    ],
     insight:
-      "The two teams that would use this — the people building templates and the people generating documents from records — needed different levels of control at different moments. A template author needed confidence a broken template couldn't reach production. A document generator needed a fast path when no review was warranted, and a real approval trail when it was. Treating 'approval' as a single on/off switch for the whole product would have forced every client into the same process, and enterprise clients don't share one approval process.",
-    decision:
-      "Split approval into two independent gates instead of one: approval on the template itself (does this template meet the org's standard before anyone can generate from it), and, separately, approval on each generated document (does this specific output need sign-off before it's released). A client can require both, either, or neither, per template type.",
-    discovery: [
-      "Working through template configuration with the product manager and technical product manager surfaced that 'approval required' meant different things to different stakeholders — legal wanted template-level control, ops wanted per-document control, and neither wanted to be blocked by the other's requirement.",
+      "These two groups need control at different moments. Treating approval as one on/off switch would force every client into the same process, and no two enterprise clients share one approval process.",
+    phases: [
+      {
+        period: "2025 to 2026",
+        role: "Sole engineer, as Product Engineer",
+        points: [
+          "Built QuillStudio from first idea to a packaged Salesforce app, as the only engineer on it.",
+          "Worked through workflow design with the company's product manager and technical product manager, against real client approval scenarios.",
+          "Took the package through Salesforce's security review for managed packages.",
+        ],
+      },
+      {
+        period: "2026 to now",
+        role: "Product Manager",
+        points: [
+          "Own the roadmap, priorities, go-to-market and client onboarding.",
+          "Run every client demo myself, positioning QuillStudio against established players like Conga.",
+          "Sort client requests into reusable product features versus one-off customizations, so the roadmap builds product instead of custom work.",
+          "Lead a dedicated team of 4, and still build the most complex features when that is the fastest way to ship.",
+        ],
+      },
     ],
+    diagram: "approval",
     solution: [
-      "Template Type Configuration: admins define template types and use a tag reference sheet to build documents with dynamic tags.",
-      "Template parsing and validation: on upload, the system scans the document, extracts every dynamic tag, and validates them — an invalid tag fails immediately with a clear error instead of silently producing a broken document later.",
-      "Configurable approval on the template: manual or team-based approval type, with a capped number of approvers per template so review doesn't become an unbounded committee.",
-      "Independent, configurable approval on the generated document: a second gate, only invoked if the client's process requires review of the specific output, not just the template it came from.",
-      "Version control: multiple approved template versions can exist at once, with an explicit admin-selected active version when more than one is approved — so approving a new version doesn't silently retire a working one.",
-      "Generation pipeline: user selects an active template against a Salesforce record, the system pulls the record's dynamic data, and sends template plus data to AWS to generate the PDF.",
+      "Template types and a tag reference sheet, so admins build documents with dynamic fields pulled from the record.",
+      "Validation on upload: every dynamic tag is extracted and checked, and an invalid tag fails immediately with a clear error instead of producing a broken document later.",
+      "Approval on the template, manual or team-based, with a cap on approvers.",
+      "A separate, optional approval on each generated document, used only when a client's process needs review of the specific output.",
+      "Version control that allows several approved versions, with an admin-selected active version, so approving a new version never silently retires a working one.",
+      "Generation from any Salesforce record: the user picks an active template, the record's data is merged in, and the PDF is produced on AWS.",
     ],
-    tradeoffs: [
-      { decision: "Cap approvers at 4 per template", cost: "Keeps review fast and accountable, at the cost of clients with larger legal or compliance teams needing to designate a smaller approval subset rather than including everyone." },
-      { decision: "Two separate approval gates instead of one combined flow", cost: "More configuration surface for admins to set up correctly, in exchange for not forcing every client into a single rigid approval model." },
-      { decision: "Hard validation on dynamic tags at upload, not at generation time", cost: "Slower template onboarding — a bad tag has to be fixed before the template can be saved at all — in exchange for guaranteeing a document can never be generated from a template with an unresolved tag." },
-    ],
+    decisions: ["quill-gates", "quill-cap", "quill-validate"],
+    tradeoffs: [],
     validation:
-      "Validated the workflow the way enterprise Salesforce products get validated pre-launch: internal review with the product manager and technical product manager against real client approval scenarios, followed by Salesforce's own security review process, which the package is currently in — the mandatory gate before any 2GP package can be listed publicly on AppExchange.",
+      "During the build, the workflow was checked against real client approval scenarios with the product manager and technical product manager, then went through Salesforce's security review for managed packages. Today it runs with 10 live clients.",
     outcome: [
-      { label: "Enterprise deployment status", value: "In review", detail: "Salesforce security review — final gate before AppExchange listing" },
-      { label: "Engineer on the build", value: "1", detail: "Sole technical owner, embedded in product discussions with TPM + PM" },
+      { label: "Clients live", value: "10" },
+      { label: "Engineers who built v1", value: "1", detail: "Me" },
+      { label: "Team I lead now", value: "4" },
     ],
-    nextSteps: [
-      "Once past security review: instrument adoption of the two-gate approval model specifically, to see whether clients actually use both gates or converge on one — that data should shape whether the second gate stays optional or gets simplified.",
+    outcomeNote: "These show scale, not impact. The impact numbers are the open questions below.",
+    openQuestions: [
+      "Which approval gate do clients actually use? If most converge on one, the second should become simpler or default off.",
+      "How long does a new client take from signing to their first generated document? That is the onboarding number I want to drive down.",
+      "How many documents does each client generate a month? Usage, not client count, says whether QuillStudio has become part of their workflow.",
     ],
   },
   {
-    slug: "whatsapp-salesforce",
-    name: "WhatsApp × Salesforce",
-    tagline: "Bringing conversational, consent-based messaging into the Salesforce record.",
-    role: "Engineer, embedded in product discussions",
-    timeframe: "2025 – Present",
-    status: "In active development",
-    tags: ["Salesforce Integration", "Conversational Channel", "In Progress"],
-    heroMetric: { label: "Status", value: "In progress", detail: "Active build at Exceller Tech" },
-    problem:
-      "Enterprise Salesforce clients run customer conversations on WhatsApp, but that conversation history and context live outside the CRM record it belongs to. Support and sales teams end up switching between WhatsApp Business and Salesforce to reconstruct a single customer's context, and nothing about a WhatsApp thread automatically becomes structured CRM data.",
-    insight:
-      "This is an integration problem with real product constraints attached, not a plumbing problem. WhatsApp's Business API distinguishes between business-initiated and user-initiated messages, requires pre-approved templates for the former, and requires explicit customer opt-in — none of which map cleanly onto how a Salesforce record normally gets updated. The product question isn't 'can we connect these two systems,' it's 'what does a compliant, useful conversation-to-record mapping actually look like.'",
-    decision:
-      "This project is still in build, so the specifics of what shipped aren't settled yet. What's fixed is the constraint set the product has to work inside: message template approval, opt-in and consent handling, and a clear mapping between a WhatsApp conversation and the Salesforce object it updates.",
-    solution: [
-      "Working through the same kind of product discussions as QuillStudio — embedded with the team defining what data flows where, and what a client-configurable version of this integration needs to support.",
+    slug: "stratumai",
+    name: "StratumAI",
+    tagline: "Three AI agents research a company in parallel. The speed-up was measured before it shipped.",
+    problemShort: "Three agents ran one after another, so every extra agent a question touched made people wait longer.",
+    role: "Solo: problem, architecture, build, launch",
+    timeframe: "2025",
+    status: "Publicly launched",
+    links: [
+      { label: "Live demo", href: "https://stratumai.streamlit.app" },
+      { label: "GitHub", href: "https://github.com/pooja2003/StratumAI" },
     ],
-    tradeoffs: [],
+    problem: [
+      "StratumAI is a competitive intelligence tool. Three specialized AI agents research a company, analyse public sentiment and track financial signals, then the results are merged into one structured brief.",
+      "In the first version the agents ran one after another. Response time grew with every agent a query touched: a query needing three agents took roughly three times as long as one needing a single agent.",
+    ],
+    insight:
+      "For a public tool with no captive audience, waiting time decides whether anyone stays to read the answer. The bottleneck was not the model or the prompts. It was an architecture choice: agents were waiting on each other when most of them did not need to.",
+    discovery: [
+      "Mapped which agents genuinely depended on another agent's output, and which ran in sequence only because that was the simplest way to write version one.",
+      "Timed each agent call. The independent agents took as long as the dependent ones, so there was no quick fix hiding in tuning. The fix had to be structural.",
+    ],
+    diagram: "parallel",
+    solution: [
+      "Rebuilt orchestration so independent agents run at the same time, and their results are merged once every required output is back.",
+      "Kept a sequential path for agents with a real data dependency, so correctness was never traded for speed.",
+      "Added Redis caching so repeat or overlapping queries skip a full re-run.",
+      "Persisted job state in Supabase so in-flight work survives a restart in a multi-user environment.",
+    ],
+    decisions: ["stratum-parallel", "stratum-retry"],
+    tradeoffs: [
+      { decision: "Caching with a bounded expiry", cost: "Faster repeat queries and lower cost per query, at the risk of serving a slightly stale result inside the expiry window." },
+      { decision: "Restart-survivable job state", cost: "Real engineering complexity that a stateless design would avoid, accepted because losing in-flight work is worse for users." },
+    ],
     validation:
-      "In progress — this case study will be updated with validation detail and outcomes once the integration reaches a shippable milestone.",
-    outcome: [],
+      "Before launch, the same 50 test queries ran through the sequential version and the parallel version, with everything else held constant. The comparison had to happen before launch. A speed claim without a baseline is a guess.",
+    outcome: [
+      { label: "Faster than sequential", value: "58%", detail: "Across the 50-query benchmark" },
+      { label: "Benchmark queries", value: "50", detail: "Same queries, both versions" },
+    ],
+    outcomeNote: "Measured before launch, with everything except the orchestration held constant.",
+    next: [
+      "Grow the benchmark past 50 queries to test the parallel path on more varied query shapes, not only the average.",
+      "Show per-agent cost and latency to the user, so the speed and cost tradeoff is visible instead of assumed.",
+    ],
   },
 ];
